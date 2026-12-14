@@ -292,6 +292,8 @@ type ownedPackage struct {
 	root     string
 	pkg      []string
 	pkgKnown bool
+	// containing lists the roots that contain the file, in rules_py_roots order.
+	containing []string
 }
 
 // ownPackage places p under the longest root that contains it.
@@ -301,7 +303,11 @@ func ownPackage(p string, roots []string) ownedPackage {
 	for _, root := range roots {
 		if root == "." {
 			found = true
+			own.containing = append(own.containing, root)
 			continue
+		}
+		if strings.HasPrefix(p, root+"/") {
+			own.containing = append(own.containing, root)
 		}
 		if strings.HasPrefix(p, root+"/") && (own.root == "." || len(root) > len(own.root)) {
 			own.root = root
@@ -329,7 +335,7 @@ func ownPackage(p string, roots []string) ownedPackage {
 
 func resolve(imp pyscan.Import, own ownedPackage, index map[string]map[string]string, roots []string) (string, bool) {
 	module := imp.Module
-	search := append([]string{own.root}, roots...)
+	search := append(append([]string{}, own.containing...), roots...)
 	if imp.Level > 0 {
 		if !own.pkgKnown || imp.Level > len(own.pkg) {
 			return "", false

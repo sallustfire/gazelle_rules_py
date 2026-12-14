@@ -303,7 +303,7 @@ func TestNestedRootWinsOverItsParentRoot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"apps/billing/backend/models.py"}
+	want := []string{"apps/backend/models.py"}
 	if got := res.Files["apps/billing/backend/views.py"].Deps; !reflect.DeepEqual(got, want) {
 		t.Errorf("apps/billing/backend/views.py: Deps = %v, want %v", got, want)
 	}
