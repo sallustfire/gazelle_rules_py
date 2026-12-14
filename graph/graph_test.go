@@ -341,3 +341,25 @@ func TestRelativeImportsFromANonIdentifierDirectoryStayUnresolved(t *testing.T) 
 		t.Errorf("svc/api-v2/views.py: Deps = %v, want %v", got, want)
 	}
 }
+
+func TestRelativeImportsStayInTheOwnRoot(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, map[string]string{
+		"svc_a/api/__init__.py": "",
+		"svc_a/api/helpers.py":  "",
+		"svc_a/api/models.py":   "",
+		"svc_b/api/__init__.py": "helpers = 1\n",
+		"svc_b/api/peer.py":     "from . import helpers\n",
+		"svc_b/api/views.py":    "from .models import Thing\n",
+	})
+	res, err := Analyze(root, Config{Roots: []string{".", "svc_a", "svc_b"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := res.Files["svc_b/api/peer.py"].Deps, []string{"svc_b/api/__init__.py"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("svc_b/api/peer.py: Deps = %v, want %v", got, want)
+	}
+	if got := res.Files["svc_b/api/views.py"].Deps; len(got) != 0 {
+		t.Errorf("svc_b/api/views.py: Deps = %v, want none", got)
+	}
+}

@@ -324,7 +324,7 @@ func ownPackage(p string, roots []string) ownedPackage {
 
 func resolve(imp pyscan.Import, own ownedPackage, index map[string]map[string]string, roots []string) (string, bool) {
 	module := imp.Module
-	prefer := own.root
+	search := append([]string{own.root}, roots...)
 	if imp.Level > 0 {
 		if !own.pkgKnown || imp.Level-1 > len(own.pkg) {
 			return "", false
@@ -334,13 +334,16 @@ func resolve(imp pyscan.Import, own ownedPackage, index map[string]map[string]st
 			base = append(base, module)
 		}
 		module = strings.Join(base, ".")
+		// A relative import names a module of the importer's own package, never one that
+		// another root happens to define under the same name.
+		search = []string{own.root}
 	}
 	lookup := func(name string) (string, bool) {
 		byRoot := index[name]
 		if byRoot == nil {
 			return "", false
 		}
-		for _, r := range append([]string{prefer}, roots...) {
+		for _, r := range search {
 			if f, ok := byRoot[r]; ok {
 				return f, true
 			}
