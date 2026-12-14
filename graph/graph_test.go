@@ -269,7 +269,7 @@ func TestImportsResolveAgainstTheLongestOwnRoot(t *testing.T) {
 		"svc_b/api/models.py":                          "",
 		"svc_b/api/views.py":                           "from api import models\n",
 		"svc_b/api/migrations/__init__.py":             "",
-		"svc_b/api/migrations/0001_initial.py":         "from api import models\n",
+		"svc_b/api/migrations/0001_initial.py":         "from ..models import Thing\n",
 		"svc_b/api/management/__init__.py":             "",
 		"svc_b/api/management/commands/__init__.py":    "",
 		"svc_b/api/management/commands/send-report.py": "from ...models import Thing\n",
