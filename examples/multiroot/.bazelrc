@@ -1,0 +1,3 @@
+common --experimental_dormant_deps
+common --@rules_py//py:enable_lazy_deps
+common --@pypi//dep_group=multiroot-example

@@ -1,0 +1,41 @@
+load("@rules_py//py:defs.bzl", "py_library")
+
+py_library(
+    name = "__init__",
+    srcs = ["__init__.py"],
+    imports = [
+        "..",
+        "../..",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "foo",
+    srcs = ["foo.py"],
+    imports = [
+        "..",
+        "../..",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "helpers",
+    srcs = ["helpers.py"],
+    imports = [
+        "..",
+        "../..",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "models",
+    srcs = ["models.py"],
+    imports = [
+        "..",
+        "../..",
+    ],
+    visibility = ["//visibility:public"],
+)

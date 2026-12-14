@@ -1,0 +1,73 @@
+load("@rules_py//py:defs.bzl", "py_pytest_test")
+
+py_pytest_test(
+    name = "test_collision",
+    srcs = ["test_collision.py"],
+    imports = [".."],
+    deps = [
+        "//svc:app",
+        "@pypi//pytest",
+    ],
+)
+
+py_pytest_test(
+    name = "test_collision_flip",
+    srcs = ["test_collision_flip.py"],
+    imports = [".."],
+    deps = [
+        "//:rootmod",
+        "//svc:app",
+        "@pypi//pytest",
+    ],
+)
+
+py_pytest_test(
+    name = "test_collision_label_order",
+    srcs = ["test_collision_label_order.py"],
+    imports = [".."],
+    deps = [
+        "//svc:app",
+        "//zz_late:mod",
+        "@pypi//pytest",
+    ],
+)
+
+py_pytest_test(
+    name = "test_init_attr",
+    srcs = ["test_init_attr.py"],
+    imports = [".."],
+    deps = [
+        "//svc_b/api:consumer",
+        "@pypi//pytest",
+    ],
+)
+
+py_pytest_test(
+    name = "test_nested",
+    srcs = ["test_nested.py"],
+    imports = [".."],
+    deps = [
+        "//apps/billing/backend:views",
+        "@pypi//pytest",
+    ],
+)
+
+py_pytest_test(
+    name = "test_relative",
+    srcs = ["test_relative.py"],
+    imports = [".."],
+    deps = [
+        "//svc_b/api:peer",
+        "@pypi//pytest",
+    ],
+)
+
+py_pytest_test(
+    name = "test_sibling",
+    srcs = ["test_sibling.py"],
+    imports = [".."],
+    deps = [
+        "//svc_b/api:views",
+        "@pypi//pytest",
+    ],
+)

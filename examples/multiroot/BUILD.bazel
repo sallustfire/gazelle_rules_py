@@ -1,0 +1,38 @@
+load("@gazelle//:def.bzl", "gazelle", "gazelle_binary")
+load("@rules_py//py:defs.bzl", "py_library")
+
+# gazelle:rules_py_roots .,svc_a,svc_b,svc,apps,apps/billing
+# gazelle:rules_py_bundles bazel/lazy_bundles
+# gazelle:rules_py_modules bazel/modules.json
+
+gazelle_binary(
+    name = "gazelle_bin",
+    languages = ["@gazelle_rules_py"],
+)
+
+gazelle(
+    name = "gazelle",
+    gazelle = ":gazelle_bin",
+)
+
+py_library(
+    name = "compare_source_tree",
+    srcs = ["compare_source_tree.py"],
+    imports = ["."],
+    visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "rootmod",
+    srcs = ["rootmod.py"],
+    imports = ["."],
+    visibility = ["//visibility:public"],
+    deps = [":util"],
+)
+
+py_library(
+    name = "util",
+    srcs = ["util.py"],
+    imports = ["."],
+    visibility = ["//visibility:public"],
+)

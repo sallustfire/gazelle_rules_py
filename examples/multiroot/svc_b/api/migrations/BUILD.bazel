@@ -1,0 +1,22 @@
+load("@rules_py//py:defs.bzl", "py_library")
+
+py_library(
+    name = "0001_initial",
+    srcs = ["0001_initial.py"],
+    imports = [
+        "../..",
+        "../../..",
+    ],
+    visibility = ["//visibility:public"],
+    deps = ["//svc_b/api:models"],
+)
+
+py_library(
+    name = "__init__",
+    srcs = ["__init__.py"],
+    imports = [
+        "../..",
+        "../../..",
+    ],
+    visibility = ["//visibility:public"],
+)
