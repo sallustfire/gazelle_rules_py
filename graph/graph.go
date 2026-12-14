@@ -284,12 +284,17 @@ func moduleIndex(paths, roots []string) map[string]map[string]string {
 	return index
 }
 
+// ownedPackage is where a file sits among the import roots: root is the root its absolute
+// imports try first ("." when no root contains it), and pkg is its directory below that root,
+// the package its relative imports climb from. pkgKnown is false when no root contains the
+// file or a directory of pkg is not an identifier; relative imports then stay unresolved.
 type ownedPackage struct {
 	root     string
 	pkg      []string
 	pkgKnown bool
 }
 
+// ownPackage places p under the longest root that contains it.
 func ownPackage(p string, roots []string) ownedPackage {
 	own := ownedPackage{root: "."}
 	found := false
