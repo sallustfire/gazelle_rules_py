@@ -363,3 +363,28 @@ func TestRelativeImportsStayInTheOwnRoot(t *testing.T) {
 		t.Errorf("svc_b/api/views.py: Deps = %v, want none", got)
 	}
 }
+
+func TestRelativeImportsDoNotClimbPastTheTopLevelPackage(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, map[string]string{
+		"svc/util.py":             "",
+		"svc/main.py":             "from . import util\n",
+		"svc/api/__init__.py":     "",
+		"svc/api/views.py":        "from .. import util\n",
+		"svc/api/0001_initial.py": "from ..util import thing\n",
+		"svc/api/sub/__init__.py": "",
+		"svc/api/sub/mod.py":      "from .. import views\n",
+	})
+	res, err := Analyze(root, Config{Roots: []string{"svc"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"svc/main.py", "svc/api/views.py", "svc/api/0001_initial.py"} {
+		if got := res.Files[path].Deps; len(got) != 0 {
+			t.Errorf("%s: Deps = %v, want none", path, got)
+		}
+	}
+	if got, want := res.Files["svc/api/sub/mod.py"].Deps, []string{"svc/api/views.py"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("svc/api/sub/mod.py: Deps = %v, want %v", got, want)
+	}
+}

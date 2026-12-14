@@ -326,7 +326,7 @@ func resolve(imp pyscan.Import, own ownedPackage, index map[string]map[string]st
 	module := imp.Module
 	search := append([]string{own.root}, roots...)
 	if imp.Level > 0 {
-		if !own.pkgKnown || imp.Level-1 > len(own.pkg) {
+		if !own.pkgKnown || imp.Level > len(own.pkg) {
 			return "", false
 		}
 		base := append([]string{}, own.pkg[:len(own.pkg)-(imp.Level-1)]...)
