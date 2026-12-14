@@ -388,3 +388,21 @@ func TestRelativeImportsDoNotClimbPastTheTopLevelPackage(t *testing.T) {
 		t.Errorf("svc/api/sub/mod.py: Deps = %v, want %v", got, want)
 	}
 }
+
+func TestPatchTargetsResolveAgainstTheOwnRoot(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, map[string]string{
+		"svc_a/api/__init__.py": "",
+		"svc_a/api/models.py":   "",
+		"svc_b/api/__init__.py": "",
+		"svc_b/api/models.py":   "",
+		"svc_b/api/tests.py":    "def start():\n    mock.patch('api.models.run').start()\n",
+	})
+	res, err := Analyze(root, Config{Roots: []string{".", "svc_a", "svc_b"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := res.Files["svc_b/api/tests.py"].LazyDeps, []string{"svc_b/api/models.py"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("svc_b/api/tests.py: LazyDeps = %v, want %v", got, want)
+	}
+}
