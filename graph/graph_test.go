@@ -406,3 +406,20 @@ func TestPatchTargetsResolveAgainstTheOwnRoot(t *testing.T) {
 		t.Errorf("svc_b/api/tests.py: LazyDeps = %v, want %v", got, want)
 	}
 }
+
+func TestAttributeOfTheOwnPackageInitWinsOverAnotherRootsModule(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, map[string]string{
+		"svc_a/api/__init__.py": "",
+		"svc_a/api/foo.py":      "",
+		"svc_b/api/__init__.py": "foo = 1\n",
+		"svc_b/api/views.py":    "from api import foo\n",
+	})
+	res, err := Analyze(root, Config{Roots: []string{".", "svc_a", "svc_b"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := res.Files["svc_b/api/views.py"].Deps, []string{"svc_b/api/__init__.py"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("svc_b/api/views.py: Deps = %v, want %v", got, want)
+	}
+}

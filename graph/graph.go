@@ -349,28 +349,26 @@ func resolve(imp pyscan.Import, own ownedPackage, index map[string]map[string]st
 		// another root happens to define under the same name.
 		search = []string{own.root}
 	}
-	lookup := func(name string) (string, bool) {
-		byRoot := index[name]
-		if byRoot == nil {
-			return "", false
-		}
-		for _, r := range search {
-			if f, ok := byRoot[r]; ok {
-				return f, true
-			}
-		}
-		return "", false
-	}
+	qualified := ""
 	if imp.Name != "" && imp.Name != "*" {
-		qualified := imp.Name
+		qualified = imp.Name
 		if module != "" {
 			qualified = module + "." + imp.Name
 		}
-		if f, ok := lookup(qualified); ok {
+	}
+	// Python settles the root first, where it finds the package, then reads the name from it, so
+	// a submodule of another root never wins over an attribute of the package's __init__.py.
+	for _, r := range search {
+		if qualified != "" {
+			if f, ok := index[qualified][r]; ok {
+				return f, true
+			}
+		}
+		if f, ok := index[module][r]; ok {
 			return f, true
 		}
 	}
-	return lookup(module)
+	return "", false
 }
 
 func resolveString(name string, own ownedPackage, index map[string]map[string]string, roots []string) (string, bool) {
